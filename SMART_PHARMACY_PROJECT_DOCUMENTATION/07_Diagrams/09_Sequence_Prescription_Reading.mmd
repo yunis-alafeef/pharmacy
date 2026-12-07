@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor U as المريض / المستخدم
+    participant App as تطبيق الهاتف
+    participant API as خادم المنصة (Core API)
+    participant Q as صف التوكن والمهام (Redis)
+    participant AI as محرك OCR والذكاء الاصطناعي
+    actor PH as الصيدلي المراجع
+
+    U->>App: التقاط أو رفع صورة الوصفة الطبية
+    App->>API: POST /prescriptions/scan (صورة + Idempotency Key)
+    API->>Q: التحقق من الرصيد اليومي (5 مجانية) أو الاشتراك
+    alt الرصيد غير كافٍ
+      API-->>App: 402 Payment Required (تجاوز الحد اليومي)
+    else الرصيد متاح
+      API->>Q: حجز 1 توكن مبدئياً + إرسال مهمة OCR
+      API-->>App: 202 Accepted (prescription_id, status=PROCESSING)
+      Q->>AI: معالجة الصورة (تحسين + OCR + مطابقة قاعدة الأدوية)
+      AI-->>API: نتائج أولية + نسب الثقة + كلمات غير مؤكدة
+      API->>API: حفظ كمسودة DRAFT_UNVERIFIED (يمنع الصرف الآلي)
+      API-->>App: إشعار بالنتائج الأولية غير المؤكدة + تنبيه طبي
+      U->>API: إرسال الوصفة للصيدلية المختارة للمراجعة
+      API->>PH: تنبيه بوجود وصفة جديدة بانتظار الاعتماد
+      PH->>API: مراجعة الصورة، تصحيح الأسماء/الجرعات، فحص التوفر والموقع
+      PH->>API: اعتماد الوصفة (status=PHARMACIST_VERIFIED)
+      API-->>App: عرض الوصفة المعتمدة + التكلفة + خيارات الشراء
+    end

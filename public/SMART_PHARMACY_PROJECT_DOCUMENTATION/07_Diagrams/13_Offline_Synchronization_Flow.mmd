@@ -1,0 +1,18 @@
+flowchart TB
+    Dev["تطبيق الهاتف (Offline-First Module)"]
+    LocalDB[("SQLite / Encrypted Local DB<br/>بيانات الأدوية + خريطة الصيدلية + Outbox Queue")]
+
+    Dev --> NetCheck{"هل الاتصال بالإنترنت متاح؟"}
+    NetCheck -->|"لا (Offline Mode)"| LocalOps["تنفيذ البحث الدوائي المحلي<br/>وعرض مواقع الرفوف المخزنة"]
+    LocalOps --> WriteOp{"هل توجد عملية تعديل؟<br/>(جرد / نقل رف / طلب مسودة)"}
+    WriteOp -->|"نعم"| QueueOut["حفظ العملية في Outbox<br/>مع UUID + Timestamp + DeviceVersion"]
+    QueueOut --> RuleLimit["منع العمليات الحساسة دون اتصال:<br/>(تفعيل كود اشتراك، خصم توكن مدفوع، صرف وصفة مقيدة)"]
+    WriteOp -->|"لا"| LocalDB
+
+    NetCheck -->|"نعم (Online Sync)"| SyncUp["إرسال طابور Outbox بالترتيب<br/>مع Idempotency-Key"]
+    SyncUp --> ServerCheck{"خادم المزامنة — كشف التعارض<br/>Conflict Detection"}
+    ServerCheck -->|"لا يوجد تعارض"| Apply["تطبيق التغيير على الخادم<br/>وتأكيد الحفظ"]
+    ServerCheck -->|"تعارض في المخزون أو التوكن"| Policy["تطبيق سياسة الفصل:<br/>1. المخزون والطلبات: الخادم مرجع نهائي (Server-Wins)<br/>2. نقل الرفوف: آخر تعديل موثق مع إشعار الصيدلي"]
+    Policy --> Notify["إرسال إشعار تعارض للمراجعة إن لزم"]
+    Apply --> DeltaPull["سحب التحديثات التفاضلية (Delta Sync)<br/>لأدوية الصيدلية والكتالوج"]
+    DeltaPull --> LocalDB

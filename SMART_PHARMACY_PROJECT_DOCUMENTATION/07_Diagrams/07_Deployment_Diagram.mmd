@@ -1,0 +1,39 @@
+flowchart TB
+    subgraph EdgeNet["شبكة الحافة والحماية | Edge & CDN"]
+      CF["Cloudflare DNS / WAF / SSL<br/>DDoS Protection"]
+    end
+
+    subgraph AppCluster["عقدة التطبيقات السحابية | Application VPC"]
+      LB["Nginx Reverse Proxy & Load Balancer"]
+      API1["Core API Instance 1<br/>(Node.js / NestJS)"]
+      API2["Core API Instance 2<br/>(Node.js / NestJS)"]
+      WRK["AI Worker Nodes<br/>(OCR Pipeline & LLM Orchestrator)"]
+    end
+
+    subgraph DataTier["طبقة البيانات والنسخ الاحتياطي | Data & Backup Tier"]
+      PG_M[("PostgreSQL Primary<br/>(Encrypted Volume)")]
+      PG_R[("PostgreSQL Read Replica")]
+      REDIS[("Redis Cluster<br/>(Queue & Rate Limits)")]
+      R2[("Cloudflare R2 / S3<br/>(Encrypted Prescriptions)")]
+      BKP[("Automated Offsite Backups<br/>Daily + WAL PITR")]
+    end
+
+    subgraph Clients["أجهزة المستخدمين | Client Devices"]
+      M_APP["Mobile App (Android / iOS)<br/>Local SQLite + Encrypted Token"]
+      P_WEB["Pharmacy & Admin Web Portal"]
+    end
+
+    M_APP --> CF
+    P_WEB --> CF
+    CF --> LB
+    LB --> API1
+    LB --> API2
+    API1 <--> REDIS
+    API2 <--> REDIS
+    REDIS <--> WRK
+    API1 --> PG_M
+    API2 --> PG_M
+    PG_M --> PG_R
+    API1 --> R2
+    WRK --> R2
+    PG_M --> BKP

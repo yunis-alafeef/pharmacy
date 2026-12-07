@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph API_Layer["طبقة الواجهات | REST & WebSocket Controllers"]
+      C1["Auth & OTP Controller"]
+      C2["Drug Search & Profile Controller"]
+      C3["Prescription AI Controller"]
+      C4["Pharmacy & Shelf Map Controller"]
+      C5["E-Commerce & Delivery Controller"]
+      C6["Subscription & Token Controller"]
+      C7["Telehealth & AI Assistant Controller"]
+    end
+
+    subgraph Domain_Layer["طبقة منطق الأعمال | Domain Services & Guards"]
+      S1["RBAC & Device Session Guard"]
+      S2["Token Quota & Anti-Abuse Engine"]
+      S3["Prescription Verification Gate<br/>(يمنع الصرف دون مراجعة الصيدلي)"]
+      S4["Drug Fuzzy & Synonym Matcher"]
+      S5["2D Shelf Coordinate Locator"]
+      S6["Offline Conflict Resolution Engine"]
+      S7["Medical Safety & Red-Flag Filter"]
+    end
+
+    subgraph Infra_Layer["طبقة البنية التحتية | Adapters"]
+      I1["PostgreSQL Repository (Prisma/Drizzle)"]
+      I2["Vision OCR / Gemini Adapter"]
+      I3["Yemeni Wallet & Payment Adapter"]
+      I4["SMS OTP & FCM Push Adapter"]
+      I5["Encrypted Object Storage Adapter"]
+    end
+
+    API_Layer --> Domain_Layer
+    Domain_Layer --> Infra_Layer

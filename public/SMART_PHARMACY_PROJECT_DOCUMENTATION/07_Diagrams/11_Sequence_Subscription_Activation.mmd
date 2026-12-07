@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor SA as الإدارة (Super Admin)
+    actor U as المستخدم / الصيدلية
+    participant API as خادم الاشتراكات
+    participant DB as قاعدة البيانات
+    participant AUD as سجل التدقيق (Audit Log)
+
+    SA->>API: إنشاء دفعة أكواد تفعيل (الباقة، المدة، العدد)
+    API->>API: توليد أكواد عشوائية مشفرة (CSPRNG + Hash)
+    API->>DB: حفظ الأكواد بحالة UNUSED
+    API-->>SA: تصدير قائمة الأكواد الآمنة
+
+    U->>API: إدخال كود التفعيل (POST /subscriptions/activate)
+    API->>DB: بدء معاملة ذرية (Atomic Transaction + Row Lock)
+    API->>DB: التحقق من صلاحية الكود وعدم استخدامه أو انتهائه
+    alt الكود غير صالح أو مستخدم مسبقاً
+      API->>AUD: تسجيل محاولة تفعيل فاشلة (Rate Limit Check)
+      API-->>U: 400 / 409 كود غير صالح أو مستخدم
+    else الكود سليم
+      API->>DB: تحديث الكود إلى REDEEMED وربطه بـ user_id
+      API->>DB: تفعيل الاشتراك وتحديث حصة التوكن والصلاحيات
+      API->>AUD: توثيق عملية التفعيل كاملة
+      API-->>U: 200 OK تم تفعيل الباقة بنجاح
+    end

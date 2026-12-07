@@ -1,0 +1,6 @@
+{
+  "name": "Smart Pharmacy — Consulting Documentation Package",
+  "description": "الحزمة الاستشارية والتوثيقية الشاملة لمشروع الصيدلية الذكية (Smart Pharmacy Platform)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

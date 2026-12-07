@@ -1,0 +1,42 @@
+flowchart TB
+    subgraph Clients["طبقة العملاء | Client Layer"]
+      MOB["تطبيق الهاتف (Flutter / React Native)<br/>+ SQLite Offline Cache"]
+      WEB["بوابة الويب للصيدليات والإدارة والأطباء<br/>(React / TypeScript SPA)"]
+    end
+
+    subgraph Edge["طبقة البوابة والحماية | API Gateway & Edge"]
+      GW["API Gateway / Reverse Proxy (Nginx / Kong)<br/>TLS 1.3 + Rate Limiting + WAF + JWT Verify"]
+    end
+
+    subgraph Core["النواة المعيارية المترابطة | Modular Monolith Backend"]
+      M_AUTH["وحدة الهوية والصلاحيات<br/>Auth, OTP & RBAC"]
+      M_CAT["وحدة الدواء والتصنيف والبحث<br/>Drug Catalog & Search"]
+      M_PHARM["وحدة الصيدلية والفهرسة المكانية<br/>Pharmacy, Inventory & Shelf Map"]
+      M_ORD["وحدة الطلبات والتوصيل<br/>Orders, Cart & Delivery"]
+      M_SUB["وحدة الاشتراكات والتوكن<br/>Subscriptions, Codes & Quota"]
+      M_TELE["وحدة الاستشارات الطبية<br/>Telehealth (Phase 3 / Licensed)"]
+      M_SYNC["وحدة المزامنة دون إنترنت<br/>Offline Sync & Conflict Resolver"]
+    end
+
+    subgraph AI_Svc["خدمات الذكاء الاصطناعي المعزولة | Isolated AI Worker Service"]
+      Q["Message Queue<br/>Redis / RabbitMQ"]
+      AI_OCR["معالج الوصفات والـ OCR<br/>Preprocess + OCR + Fuzzy Drug Match"]
+      AI_DOC["المساعد التثقيفي والفرز الأولي<br/>Guardrailed Health Assistant"]
+    end
+
+    subgraph Data["طبقة البيانات والتخزين | Data & Storage"]
+      PG[("PostgreSQL + pg_trgm / pgvector<br/>البيانات العلائقية والبحث الدوائي")]
+      RED[("Redis Cache<br/>الجلسات وحدود الاستخدام")]
+      OBJ[("S3 / Cloudflare R2<br/>صور الوصفات والأدوية المشفرة")]
+    end
+
+    MOB <-->|"HTTPS / WSS + Offline Outbox"| GW
+    WEB <-->|"HTTPS / WSS"| GW
+    GW --> Core
+    Core <-->|"مهام غير متزامنة"| Q
+    Q <--> AI_Svc
+    Core <--> PG
+    Core <--> RED
+    Core <--> OBJ
+    AI_Svc <--> OBJ
+    AI_Svc --> PG

@@ -1,0 +1,28 @@
+flowchart TB
+    P["المريض / العميل<br/>Patient / Customer"]
+    PH["الصيدلي / مالك الصيدلية<br/>Pharmacist & Owner"]
+    DR["الطبيب المرخّص<br/>Licensed Physician"]
+    DA["مندوب التوصيل<br/>Delivery Agent"]
+    AD["الإدارة العليا والمراجعون<br/>Super Admin & Data Reviewers"]
+
+    SP[["منصة الصيدلية الذكية<br/>Smart Pharmacy Platform<br/>(Core System)"]]
+
+    OCR["خدمات OCR والذكاء الاصطناعي<br/>Google Vision / Gemini API"]
+    DRUGDB["قواعد البيانات الدوائية<br/>openFDA / RxNorm / DailyMed / الهيئة"]
+    PAY["بوابات الدفع والمحافظ اليمنية<br/>MFloos / Jawali / Floosak / COD"]
+    SMS["بوابة الرسائل والإشعارات<br/>SMS OTP & Push Gateway"]
+    MAPS["خدمات الخرائط والموقع<br/>Maps & Geocoding API"]
+    SUPP["الموردون وشركات الأدوية<br/>API / Excel / CSV Import"]
+
+    P <-->|"البحث، الوصفات، الطلبات، التثقيف الصحي"| SP
+    PH <-->|"مراجعة الوصفات، المخزون، الخريطة الداخلية"| SP
+    DR <-->|"الاستشارات الطبية عن بُعد (بترخيص)"| SP
+    DA <-->|"تتبع واستلام وتسليم الطلبات"| SP
+    AD <-->|"الحوكمة، التدقيق، الاشتراكات، المراجعة"| SP
+
+    SP <-->|"استخراج النصوص والفرز التثقيفي"| OCR
+    SP <-->|"مزامنة المراجع والتداخلات"| DRUGDB
+    SP <-->|"معالجة المدفوعات والتحقق"| PAY
+    SP -->|"رموز التحقق والتنبيهات"| SMS
+    SP <-->|"تحديد الصيدليات وحساب التوصيل"| MAPS
+    SUPP -->|"قوائم الأصناف والأسعار"| SP

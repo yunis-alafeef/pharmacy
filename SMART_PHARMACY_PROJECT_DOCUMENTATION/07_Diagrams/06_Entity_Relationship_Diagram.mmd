@@ -1,0 +1,35 @@
+erDiagram
+    USERS ||--o{ SUBSCRIPTIONS : holds
+    USERS ||--o{ TOKEN_TRANSACTIONS : logs
+    USERS ||--o{ PRESCRIPTIONS : uploads
+    USERS ||--o{ ORDERS : places
+    USERS ||--o{ CONSULTATIONS : books
+    USERS ||--o{ AUDIT_LOGS : triggers
+
+    SUBSCRIPTION_PLANS ||--o{ SUBSCRIPTIONS : defines
+    SUBSCRIPTION_PLANS ||--o{ ACTIVATION_CODES : generates
+    USERS ||--o| ACTIVATION_CODES : redeems
+
+    PHARMACIES ||--o{ PHARMACY_ZONES : contains
+    PHARMACY_ZONES ||--o{ SHELF_UNITS : contains
+    SHELF_UNITS ||--o{ SHELF_LEVELS : has
+    SHELF_LEVELS ||--o{ STORAGE_BINS : divides_into
+    PHARMACIES ||--o{ INVENTORY_ITEMS : stocks
+    DRUGS ||--o{ INVENTORY_ITEMS : stocked_as
+    INVENTORY_ITEMS }o--|| STORAGE_BINS : located_at
+
+    MANUFACTURERS ||--o{ DRUGS : produces
+    DRUG_CATEGORIES ||--o{ DRUGS : classifies
+    ACTIVE_INGREDIENTS ||--o{ DRUG_INGREDIENTS : links
+    DRUGS ||--o{ DRUG_INGREDIENTS : contains
+    DRUGS ||--o{ DRUG_IMAGES : has
+
+    PRESCRIPTIONS ||--o{ PRESCRIPTION_ITEMS : extracts
+    DRUGS ||--o{ PRESCRIPTION_ITEMS : matched_to
+    PHARMACIES ||--o{ ORDERS : fulfills
+    ORDERS ||--o{ ORDER_ITEMS : includes
+    ORDERS ||--o| PAYMENTS : settled_by
+
+    DOCTORS ||--o{ APPOINTMENTS : schedules
+    DOCTORS ||--o{ CONSULTATIONS : conducts
+    APPOINTMENTS ||--o| CONSULTATIONS : becomes
